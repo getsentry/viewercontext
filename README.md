@@ -7,7 +7,7 @@ One repo, two native implementations released together under one version:
 
 | | Package | Import |
 |---|---|---|
-| Python | `sentry-viewercontext` (PyPI, internal PyPI) | `import sentry_viewercontext` |
+| Python | `sentry-viewercontext` (PyPI) | `import sentry_viewercontext` |
 | Rust | `sentry-viewercontext` (crates.io) | `use sentry_viewercontext::...` |
 
 `fixtures/` holds the wire contract. Both test suites run every case in it, so a change that
@@ -82,7 +82,7 @@ stable, `cargo doc` with warnings denied, and `cargo publish --dry-run`.
 ## Releasing
 
 Run the **Release** workflow with the new version. Craft bumps both manifests
-(`scripts/bump-version.sh`) and publishes to GitHub, PyPI, internal PyPI and crates.io.
+(`scripts/bump-version.sh`) and publishes to GitHub, PyPI and crates.io.
 
 ## License
 
