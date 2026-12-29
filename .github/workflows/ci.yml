@@ -28,15 +28,16 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.14.0"
           python-version: ${{ matrix.python }}
           enable-cache: false
       - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy
-      - run: uv run pytest -vv --cov
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest -vv --cov
       # Fixtures must be what the generator produces, or the two implementations drift unnoticed.
-      - run: uv run python scripts/generate_token_fixtures.py && git diff --exit-code fixtures/
+      - run: uv run --locked python scripts/generate_token_fixtures.py && git diff --exit-code fixtures/
 
   rust:
     name: "Rust"
@@ -66,5 +67,6 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.14.0"
           enable-cache: false
       - run: uvx zizmor@1.31.1 --offline .github/workflows
