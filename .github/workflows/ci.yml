@@ -37,6 +37,7 @@ jobs:
       - run: uv run pytest -vv --cov
       # Fixtures must be what the generator produces, or the two implementations drift unnoticed.
       - run: uv run python scripts/generate_token_fixtures.py && git diff --exit-code fixtures/
+      - run: uv run scripts/check_deployed_release.py
 
   rust:
     name: "Rust"

@@ -17,6 +17,10 @@
       "wire": {"version": 2, "actor": {"type": "agent", "delegated_user_id": 42}, "organization_id": 1}
     },
     {
+      "name": "delegated_agent_with_superuser",
+      "wire": {"version": 2, "actor": {"type": "agent", "delegated_user_id": 42, "superuser": {"expires_at": 1800000000}}, "organization_id": 1}
+    },
+    {
       "name": "independent_agent",
       "wire": {"version": 2, "actor": {"type": "agent", "id": 5}, "organization_id": 1}
     },
