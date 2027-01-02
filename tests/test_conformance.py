@@ -9,7 +9,7 @@ from typing import Any
 import jwt
 import pytest
 
-from sentry_viewercontext import ViewerContext, decode_jwt
+from sentry_viewercontext import ActorType, ViewerContext, decode_jwt
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 CONTEXTS = json.loads((FIXTURES / "contexts.json").read_text())
@@ -23,6 +23,11 @@ def _ids(cases: list[dict[str, Any]]) -> list[str]:
 @pytest.mark.parametrize("case", CONTEXTS["valid"], ids=_ids(CONTEXTS["valid"]))
 def test_valid_round_trips(case: dict[str, Any]) -> None:
     assert ViewerContext.deserialize(case["wire"]).serialize() == case["wire"]
+
+
+def test_every_actor_type_has_a_valid_case() -> None:
+    # scripts/check_deployed_release.py only sees the types that have one.
+    assert {c["wire"]["actor"]["type"] for c in CONTEXTS["valid"]} == set(ActorType)
 
 
 @pytest.mark.parametrize("case", CONTEXTS["ignored_keys"], ids=_ids(CONTEXTS["ignored_keys"]))

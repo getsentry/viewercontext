@@ -11,7 +11,8 @@ One repo, two native implementations released together under one version:
 | Rust | `sentry-viewercontext` (crates.io) | `use sentry_viewercontext::...` |
 
 `fixtures/` holds the wire contract. Both test suites run every case in it, so a change that
-makes the implementations disagree fails CI.
+makes the implementations disagree fails CI. `scripts/check_deployed_release.py` also runs the
+release that services use today against it, because old and new versions mix during a deploy.
 
 ## Python
 
