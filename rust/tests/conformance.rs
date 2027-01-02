@@ -76,6 +76,38 @@ fn tokens() {
 }
 
 #[test]
+fn deployed_contexts_still_round_trip() {
+    let deployed = fixture("deployed.json");
+    let rule = deployed["rule"].as_str().unwrap();
+    for case in cases(&deployed, "contexts") {
+        let ctx: ViewerContext = serde_json::from_value(case["wire"].clone())
+            .unwrap_or_else(|e| panic!("{}: {e}. {rule}", case["name"]));
+        // Deployed readers must understand what we pass on, so the output matters too.
+        assert_eq!(
+            serde_json::to_value(&ctx).unwrap(),
+            case["wire"],
+            "{}: {rule}",
+            case["name"]
+        );
+    }
+}
+
+#[test]
+fn deployed_token_still_accepted() {
+    let deployed = fixture("deployed.json");
+    let rule = deployed["rule"].as_str().unwrap();
+    let token = &deployed["token"];
+    let key = token["key"].as_str().unwrap();
+    let ctx = decode_jwt(token["jwt"].as_str().unwrap(), &[key], DEFAULT_LEEWAY)
+        .unwrap_or_else(|e| panic!("{e}. {rule}"));
+    assert_eq!(
+        serde_json::to_value(&ctx).unwrap(),
+        token["context"],
+        "{rule}"
+    );
+}
+
+#[test]
 fn round_trip_through_jwt() {
     let key = "test-shared-secret-0123456789abcdef";
     let mut ctx = ViewerContext::new(Actor::new(ActorType::ServiceAccount, Some(9)));

@@ -14,6 +14,7 @@ from sentry_viewercontext import ViewerContext, decode_jwt
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 CONTEXTS = json.loads((FIXTURES / "contexts.json").read_text())
 TOKENS = json.loads((FIXTURES / "tokens.json").read_text())
+DEPLOYED = json.loads((FIXTURES / "deployed.json").read_text())
 
 
 def _ids(cases: list[dict[str, Any]]) -> list[str]:
@@ -44,3 +45,22 @@ def test_tokens(case: dict[str, Any]) -> None:
     else:
         with pytest.raises((jwt.InvalidTokenError, ValueError)):
             decode_jwt(case["token"], keys=keys)
+
+
+@pytest.mark.parametrize("case", DEPLOYED["contexts"], ids=_ids(DEPLOYED["contexts"]))
+def test_deployed_contexts_still_round_trip(case: dict[str, object]) -> None:
+    try:
+        ctx = ViewerContext.deserialize(case["wire"])
+    except ValueError as e:
+        pytest.fail(f"{e}. {DEPLOYED['rule']}")
+    # Deployed readers must understand what we pass on, so the output matters too.
+    assert ctx.serialize() == case["wire"], DEPLOYED["rule"]
+
+
+def test_deployed_token_still_accepted() -> None:
+    token = DEPLOYED["token"]
+    try:
+        ctx = decode_jwt(token["jwt"], keys=[token["key"]])
+    except (jwt.InvalidTokenError, ValueError) as e:
+        pytest.fail(f"{e}. {DEPLOYED['rule']}")
+    assert ctx.serialize() == token["context"], DEPLOYED["rule"]
